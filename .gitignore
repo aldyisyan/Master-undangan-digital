@@ -1,0 +1,15 @@
+# dependencies
+node_modules
+# next / build
+.next
+out
+dist
+next-env.d.ts
+*.tsbuildinfo
+# env
+.env
+.env.*
+!.env.example
+# misc
+.DS_Store
+.vercel
