@@ -93,6 +93,13 @@ export function assetsForSection(assets: ParallaxAsset[], sectionKey: ParallaxSe
   return sortParallaxAssets(assets.filter((asset) => asset.sectionKey === sectionKey && asset.imageUrl.trim()));
 }
 
+export function ensureParallaxSectionCoverage(assets: ParallaxAsset[]): ParallaxAsset[] {
+  const normalized = sortParallaxAssets(assets);
+  const covered = new Set(normalized.map((asset) => asset.sectionKey));
+  const defaults = DEFAULT_PARALLAX_ASSETS.filter((asset) => !covered.has(asset.sectionKey));
+  return sortParallaxAssets([...normalized, ...defaults]);
+}
+
 export function duplicateParallaxAsset(asset: ParallaxAsset): ParallaxAsset {
   return normalizeParallaxAsset({
     ...asset,

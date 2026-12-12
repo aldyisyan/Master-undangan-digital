@@ -1,5 +1,6 @@
 import {
   DEFAULT_PARALLAX_ASSETS,
+  ensureParallaxSectionCoverage,
   type ParallaxAsset,
   type ParallaxAssetInput,
   normalizeParallaxAsset,
@@ -8,7 +9,7 @@ import {
 import { PATHS, readJson, writeJson } from "./storage";
 
 function withDefaultAssets(assets: ParallaxAsset[]): ParallaxAsset[] {
-  return sortParallaxAssets(assets.length ? assets : DEFAULT_PARALLAX_ASSETS);
+  return ensureParallaxSectionCoverage(assets.length ? assets : DEFAULT_PARALLAX_ASSETS);
 }
 
 export async function listParallaxAssets(): Promise<ParallaxAsset[]> {
