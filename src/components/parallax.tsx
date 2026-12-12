@@ -10,9 +10,12 @@ import {
   type ReactNode,
 } from "react";
 import {
+  PARALLAX_DESKTOP_VIEWPORT,
+  PARALLAX_MOBILE_VIEWPORT,
   assetsForSection,
   type ParallaxAsset,
   type ParallaxSectionKey,
+  type ParallaxViewportKey,
 } from "@/lib/parallax";
 import { mediaSrc } from "@/lib/media";
 
@@ -131,6 +134,22 @@ function useSceneMotion({ scopeRef, active = true, auto = false, enableScroll = 
   }, [active, auto, enableScroll, paused, scopeRef]);
 
   return motion;
+}
+
+function usePublicViewport(): ParallaxViewportKey {
+  const [viewport, setViewport] = useState<ParallaxViewportKey>(() => {
+    if (typeof window === "undefined") return "mobile";
+    return window.innerWidth <= 820 ? "mobile" : "desktop";
+  });
+
+  useEffect(() => {
+    const update = () => setViewport(window.innerWidth <= 820 ? "mobile" : "desktop");
+    update();
+    window.addEventListener("resize", update);
+    return () => window.removeEventListener("resize", update);
+  }, []);
+
+  return viewport;
 }
 
 function SceneShell({
@@ -263,8 +282,9 @@ export function ParallaxCover({
   onOpen: () => void;
 }) {
   const coverRef = useRef<HTMLDivElement>(null);
+  const publicViewport = usePublicViewport();
   const motion = useSceneMotion({ scopeRef: coverRef, active: true, auto: opening, enableScroll: false });
-  const layers = useMemo(() => assetsForSection(assets, "hero"), [assets]);
+  const layers = useMemo(() => assetsForSection(assets, "hero", publicViewport), [assets, publicViewport]);
 
   return (
     <div className={`cover fixed inset-0 z-[100] bg-paper ${opening ? "opening" : ""}`} role="dialog" aria-modal="true" aria-label="Sampul undangan">
@@ -334,8 +354,9 @@ export function ParallaxHero({
   heroImage?: string;
 }) {
   const heroRef = useRef<HTMLDivElement>(null);
+  const publicViewport = usePublicViewport();
   const motion = useSceneMotion({ scopeRef: heroRef, active: true, auto: false, enableScroll: true });
-  const layers = useMemo(() => assetsForSection(assets, "hero"), [assets]);
+  const layers = useMemo(() => assetsForSection(assets, "hero", publicViewport), [assets, publicViewport]);
 
   return (
     <section id="beranda" className="relative isolate flex min-h-[100dvh] flex-col items-center justify-end overflow-hidden px-5 pb-16 pt-20 sm:justify-center sm:px-8">
@@ -385,8 +406,9 @@ export function ParallaxSectionFrame({
   children: ReactNode;
 }) {
   const frameRef = useRef<HTMLDivElement>(null);
+  const publicViewport = usePublicViewport();
   const motion = useSceneMotion({ scopeRef: frameRef, active: true, auto: false, enableScroll: true });
-  const layers = useMemo(() => assetsForSection(assets, section), [assets, section]);
+  const layers = useMemo(() => assetsForSection(assets, section, publicViewport), [assets, section, publicViewport]);
 
   if (!layers.length) return <>{children}</>;
 
@@ -434,9 +456,9 @@ export function ParallaxStudioCanvas({
   const shellRef = useRef<HTMLDivElement>(null);
   const [bounds, setBounds] = useState({ width: 0, height: 0 });
   const [gesture, setGesture] = useState<GestureState>(null);
-  const layers = useMemo(() => assetsForSection(assets, section), [assets, section]);
+  const layers = useMemo(() => assetsForSection(assets, section, viewport as ParallaxViewportKey), [assets, section, viewport]);
   const selected = layers.find((asset) => asset.id === selectedId) ?? null;
-  const viewportSize = viewport === "mobile" ? { width: 390, height: 844 } : { width: 1280, height: 860 };
+  const viewportSize = viewport === "mobile" ? PARALLAX_MOBILE_VIEWPORT : PARALLAX_DESKTOP_VIEWPORT;
 
   useEffect(() => {
     const node = shellRef.current;
@@ -502,7 +524,7 @@ export function ParallaxStudioCanvas({
       <div className="flex items-center justify-between gap-3 border-b border-stone-200 px-4 py-3 text-xs font-semibold text-stone-500">
         <div className="flex items-center gap-2">
           <span className="inline-flex h-2 w-2 rounded-full bg-emerald-500" />
-          Live canvas · {viewport === "mobile" ? "390 × 844" : "1280 × 860"}
+          Live canvas · {viewport === "mobile" ? `${PARALLAX_MOBILE_VIEWPORT.width} × ${PARALLAX_MOBILE_VIEWPORT.height}` : `${PARALLAX_DESKTOP_VIEWPORT.width} × ${PARALLAX_DESKTOP_VIEWPORT.height}`}
         </div>
         <div className="font-mono text-[11px] text-stone-400">drag · scale · rotate</div>
       </div>

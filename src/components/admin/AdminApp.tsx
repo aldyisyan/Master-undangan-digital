@@ -6,15 +6,18 @@ import { useArtVersion } from "@/lib/art";
 import {
   BUILTIN_PARALLAX_LIBRARY,
   DEFAULT_PARALLAX_ASSETS,
+  PARALLAX_MOBILE_VIEWPORT,
   PARALLAX_SECTION_LABEL,
   PARALLAX_SECTIONS,
   PARALLAX_UPLOAD_BUCKET,
   PARALLAX_UPLOAD_FOLDER,
+  PARALLAX_VIEWPORT_LABEL,
   createParallaxFromLibrary,
   duplicateParallaxAsset,
   sortParallaxAssets,
   type ParallaxAsset,
   type ParallaxSectionKey,
+  type ParallaxViewportKey,
 } from "@/lib/parallax";
 import { forceInitSettings } from "@/lib/store";
 import { DEFAULT_SETTINGS, mergeSettings, type Settings } from "@/lib/settings";
@@ -146,6 +149,7 @@ function DrawerPanel({
   setActiveTab,
   assets,
   section,
+  viewport,
   selected,
   onSelect,
   onRename,
@@ -159,6 +163,7 @@ function DrawerPanel({
   setActiveTab: (tab: DrawerTab) => void;
   assets: ParallaxAsset[];
   section: ParallaxSectionKey;
+  viewport: ParallaxViewportKey;
   selected: ParallaxAsset | null;
   onSelect: (id: string) => void;
   onRename: (id: string, name: string) => void;
@@ -167,13 +172,14 @@ function DrawerPanel({
   onUpdate: (id: string, patch: Partial<ParallaxAsset>) => void;
   onClose: () => void;
 }) {
-  const current = assets.filter((asset) => asset.sectionKey === section);
+  const current = assets.filter((asset) => asset.sectionKey === section && asset.viewport === viewport);
   const drawer = (
     <div className="flex h-full flex-col bg-white">
       <div className="flex items-center justify-between gap-3 border-b border-stone-200 px-4 py-3">
         <div>
           <p className="text-[11px] font-semibold uppercase tracking-[0.28em] text-stone-400">Studio Drawer</p>
           <p className="text-sm font-semibold text-stone-900">{PARALLAX_SECTION_LABEL[section]}</p>
+          <p className="text-[11px] text-stone-400">{PARALLAX_VIEWPORT_LABEL[viewport]}</p>
         </div>
         <button type="button" onClick={onClose} className={`${C.btn} ${C.outline} xl:hidden`}>
           Tutup
@@ -327,16 +333,16 @@ export default function AdminApp() {
   const dirtySettings = useMemo(() => JSON.stringify(draft) !== JSON.stringify(saved), [draft, saved]);
   const dirtyLayout = useMemo(() => JSON.stringify(draftParallax) !== JSON.stringify(savedParallax), [draftParallax, savedParallax]);
   const dirty = dirtySettings || dirtyLayout;
-  const selected = draftParallax.find((asset) => asset.id === selectedId) ?? null;
+  const selected = draftParallax.find((asset) => asset.id === selectedId && asset.viewport === (viewport as ParallaxViewportKey)) ?? null;
 
   useEffect(() => {
     if (authed) forceInitSettings(draft);
   }, [authed, draft]);
 
   useEffect(() => {
-    const current = draftParallax.filter((asset) => asset.sectionKey === studioSection);
+    const current = draftParallax.filter((asset) => asset.sectionKey === studioSection && asset.viewport === (viewport as ParallaxViewportKey));
     if (!current.some((asset) => asset.id === selectedId)) setSelectedId(current[0]?.id ?? null);
-  }, [draftParallax, selectedId, studioSection]);
+  }, [draftParallax, selectedId, studioSection, viewport]);
 
   const pushHistory = useCallback((snapshot?: ParallaxAsset[]) => {
     const base = snapshot ?? draftParallax;
@@ -394,7 +400,12 @@ export default function AdminApp() {
         setHistory([]);
         setFuture([]);
         setAuthed(true);
-        setSelectedId(layout.find((asset) => asset.sectionKey === studioSection)?.id ?? layout[0]?.id ?? null);
+        setSelectedId(
+          layout.find((asset) => asset.sectionKey === studioSection && asset.viewport === "mobile")?.id ??
+            layout.find((asset) => asset.sectionKey === studioSection)?.id ??
+            layout[0]?.id ??
+            null,
+        );
         void loadWishes();
       } catch (error) {
         if (!silent) setLoginErr(error instanceof Error ? error.message : "PIN salah. Coba lagi.");
@@ -499,6 +510,7 @@ export default function AdminApp() {
               suggestedSection: studioSection,
             },
             studioSection,
+            viewport as ParallaxViewportKey,
           ),
         );
       } catch (error) {
@@ -603,6 +615,7 @@ export default function AdminApp() {
                   suggestedSection: studioSection,
                 },
                 studioSection,
+                viewport as ParallaxViewportKey,
               ),
             ]);
             setAssetModalOpen(false);
@@ -616,7 +629,14 @@ export default function AdminApp() {
             + Add Asset
           </button>
           <div className="hidden items-center gap-2 lg:flex">
-            <Seg value={viewport} onChange={setViewport} options={[{ id: "mobile", label: "Mobile 390×844" }, { id: "desktop", label: "Desktop" }]} />
+            <Seg
+              value={viewport}
+              onChange={setViewport}
+              options={[
+                { id: "mobile", label: `Mobile ${PARALLAX_MOBILE_VIEWPORT.width}×${PARALLAX_MOBILE_VIEWPORT.height}` },
+                { id: "desktop", label: "Desktop" },
+              ]}
+            />
             <Seg value={zoom} onChange={setZoom} options={[{ id: "fit", label: "Fit" }, { id: "75", label: "75%" }, { id: "100", label: "100%" }]} />
           </div>
           <div className="hidden items-center gap-2 lg:flex">
@@ -647,7 +667,7 @@ export default function AdminApp() {
           <div className="min-w-0 px-3 py-4 sm:px-4">
             <div className="grid gap-4 rounded-[2rem] border border-stone-200 bg-white/70 p-3 shadow-[0_20px_60px_rgba(34,28,22,0.06)] backdrop-blur lg:grid-cols-[minmax(0,1fr)_280px] xl:grid-cols-1">
               <div className="flex flex-wrap items-center gap-2 xl:hidden">
-                <Seg value={viewport} onChange={setViewport} options={[{ id: "mobile", label: "Mobile" }, { id: "desktop", label: "Desktop" }]} />
+                <Seg value={viewport} onChange={setViewport} options={[{ id: "mobile", label: "Mobile 402×874" }, { id: "desktop", label: "Desktop" }]} />
                 <Seg value={zoom} onChange={setZoom} options={[{ id: "fit", label: "Fit" }, { id: "75", label: "75%" }, { id: "100", label: "100%" }]} />
                 <div className="ml-auto flex items-center gap-2">
                   <span className="text-xs font-semibold text-stone-500">Test Parallax</span>
@@ -717,6 +737,7 @@ export default function AdminApp() {
             setActiveTab={setDrawerTab}
             assets={draftParallax}
             section={studioSection}
+            viewport={viewport as ParallaxViewportKey}
             selected={selected}
             onSelect={(id) => {
               setSelectedId(id);
