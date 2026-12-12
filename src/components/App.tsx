@@ -78,6 +78,7 @@ function Shell({
   const loaded = useLiveSettings(hasInitial);
   const cfg = useSettings();
   const [wishes, setWishes] = useState<WishDTO[]>(initialWishes);
+  const [parallaxAssets, setParallaxAssets] = useState<ParallaxAsset[]>(initialParallaxAssets);
   const visibility = useEventVisibility(guest);
   const name = useGuestName(guest, guestName);
 
@@ -92,6 +93,26 @@ function Shell({
       alive = false;
     };
   }, [hasInitial]);
+
+  useEffect(() => {
+    if (isPreview()) return;
+    let alive = true;
+    const api = getApi();
+    const refresh = async () => {
+      try {
+        const next = await api.getParallaxAssets();
+        if (alive) setParallaxAssets(next);
+      } catch {
+        /* abaikan — pakai layout yang ada */
+      }
+    };
+    void refresh();
+    const id = window.setInterval(() => void refresh(), 30_000);
+    return () => {
+      alive = false;
+      window.clearInterval(id);
+    };
+  }, []);
 
   if (!loaded) {
     return (
@@ -112,7 +133,7 @@ function Shell({
       guestId={guest?.id ?? null}
       visibility={visibility}
       initialWishes={wishes}
-      parallaxAssets={initialParallaxAssets}
+      parallaxAssets={parallaxAssets}
     />
   );
 }

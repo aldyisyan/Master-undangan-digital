@@ -299,6 +299,7 @@ export default function Invitation({
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [s.gallery, s.assets],
   );
+  const heroImage = mediaSrc(s.heroCoverPhoto) || A.hero;
   const city = s.address.split(",").slice(-2).join(",").trim() || s.address;
   const showVoice = s.showVoiceNote && s.voiceNoteEnabled && !!s.voiceNoteSrc;
 
@@ -318,12 +319,21 @@ export default function Invitation({
           groomNick={s.groomNick}
           weddingDateLabel={s.weddingDateLabel}
           coverNote={s.texts.coverNote}
+          heroImage={heroImage}
         />
       )}
       <StickyHeader s={s} />
 
       <main>
-        <ParallaxHero assets={parallaxAssets} brideNick={s.brideNick} groomNick={s.groomNick} weddingDateLabel={s.weddingDateLabel} venue={s.venue} city={city} />
+        <ParallaxHero
+          assets={parallaxAssets}
+          brideNick={s.brideNick}
+          groomNick={s.groomNick}
+          weddingDateLabel={s.weddingDateLabel}
+          venue={s.venue}
+          city={city}
+          heroImage={heroImage}
+        />
         <GarlandRow />
         <Greeting s={s} />
         <GarlandRow flip />

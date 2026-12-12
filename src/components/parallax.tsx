@@ -245,6 +245,7 @@ export function ParallaxCover({
   groomNick,
   weddingDateLabel,
   coverNote,
+  heroImage,
   opening,
   onOpen,
 }: {
@@ -255,6 +256,7 @@ export function ParallaxCover({
   groomNick: string;
   weddingDateLabel: string;
   coverNote: string;
+  heroImage?: string;
   opening: boolean;
   onOpen: () => void;
 }) {
@@ -272,16 +274,22 @@ export function ParallaxCover({
         </SceneShell>
         <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(253,251,247,0.16),rgba(253,251,247,0.32),rgba(253,251,247,0.82))]" />
         <div className="relative z-10 grid h-full place-items-center overflow-y-auto px-5 py-8">
-          <div className="mx-auto flex w-full max-w-md flex-col items-center rounded-[2rem] border border-white/70 bg-[#fffdf8]/72 px-6 py-8 text-center shadow-[0_24px_80px_rgba(73,51,36,0.12)] backdrop-blur-md sm:px-8">
+          <div className="mx-auto flex w-full max-w-md flex-col items-center text-center">
+            {heroImage ? (
+              <div className="relative mb-5 h-28 w-28 overflow-hidden rounded-full border border-white/80 shadow-[0_16px_40px_rgba(73,51,36,0.14)] sm:h-32 sm:w-32">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={heroImage} alt={`Potret ${brideNick} dan ${groomNick}`} className="h-full w-full object-cover" />
+              </div>
+            ) : null}
             <p className="text-[11px] font-semibold uppercase tracking-[0.42em] text-navy/70">The Wedding of</p>
-            <h1 className="mt-4 font-hand text-[clamp(3.4rem,15vw,5.8rem)] leading-[0.9] text-ink">
+            <h1 className="mt-4 font-hand text-[clamp(3.4rem,15vw,5.8rem)] leading-[0.9] text-ink drop-shadow-[0_1px_0_rgba(255,255,255,0.5)]">
               {brideNick} <span className="text-terra">&amp;</span> {groomNick}
             </h1>
             <p className="mt-3 font-note text-lg text-navy/90">{weddingDateLabel}</p>
             <div className="mt-6 h-px w-24 bg-gradient-to-r from-transparent via-terra/70 to-transparent" />
             <p className="mt-6 text-xs font-semibold uppercase tracking-[0.32em] text-ink/45">Kepada Yth.</p>
             <p className="mt-2 max-w-full break-words font-hand text-[clamp(2rem,8vw,3rem)] leading-none text-navy">{guest || "Tamu Undangan"}</p>
-            <p className="mt-2 rounded-full border border-terra/25 bg-terra/6 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.26em] text-terra">Undangan {title}</p>
+            <p className="mt-2 rounded-full border border-terra/25 bg-[#fffdf8]/55 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.26em] text-terra backdrop-blur-[2px]">Undangan {title}</p>
             <button type="button" className="btn btn-solid mt-7" onClick={onOpen}>
               Buka Undangan
             </button>
@@ -300,6 +308,7 @@ export function ParallaxHero({
   weddingDateLabel,
   venue,
   city,
+  heroImage,
 }: {
   assets: ParallaxAsset[];
   brideNick: string;
@@ -307,6 +316,7 @@ export function ParallaxHero({
   weddingDateLabel: string;
   venue: string;
   city: string;
+  heroImage?: string;
 }) {
   const heroRef = useRef<HTMLDivElement>(null);
   const motion = useSceneMotion({ scopeRef: heroRef, active: true, auto: false, enableScroll: true });
@@ -323,6 +333,12 @@ export function ParallaxHero({
       </div>
       <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(255,255,255,0.08),rgba(255,255,255,0.06),rgba(253,251,247,0.86))]" />
       <div className="relative z-10 mx-auto flex w-full max-w-3xl flex-col items-center text-center">
+        {heroImage ? (
+          <div className="mb-5 h-24 w-24 overflow-hidden rounded-full border border-white/80 shadow-[0_18px_36px_rgba(73,51,36,0.12)] sm:h-28 sm:w-28">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={heroImage} alt={`Potret ${brideNick} dan ${groomNick}`} className="h-full w-full object-cover" />
+          </div>
+        ) : null}
         <p className="text-[11px] font-semibold uppercase tracking-[0.42em] text-navy/70">Parallax Editorial Scene</p>
         <h1 className="mt-4 font-hand text-[clamp(3.8rem,16vw,7.8rem)] leading-[0.88] text-ink drop-shadow-[0_1px_0_rgba(255,255,255,0.55)]">
           {brideNick} <span className="text-terra">&amp;</span> {groomNick}

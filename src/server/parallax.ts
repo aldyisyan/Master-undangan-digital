@@ -126,7 +126,7 @@ async function replaceSupabase(input: ParallaxAsset[]): Promise<ParallaxAsset[]>
   if (!input.length) return [];
 
   const payload = input.map((asset) => ({
-    ...(isUuid(asset.id) ? { id: asset.id } : {}),
+    id: isUuid(asset.id) ? asset.id : crypto.randomUUID(),
     section_key: asset.sectionKey,
     asset_name: asset.assetName,
     image_url: asset.imageUrl,
