@@ -1,6 +1,7 @@
-import { asc, sql } from "drizzle-orm";
-import { db } from "@/db";
-import { parallaxAssets } from "@/db/schema";
+/**
+ * Parallax asset persistence — lazy-imports db so it doesn't crash
+ * when DATABASE_URL is absent (Supabase-only or no-storage mode).
+ */
 import {
   DEFAULT_PARALLAX_ASSETS,
   type ParallaxAsset,
@@ -11,28 +12,47 @@ import {
 } from "@/lib/parallax";
 import { getDriver, supabaseConfig } from "./storage";
 
-const TABLE_SQL = sql`
-  CREATE TABLE IF NOT EXISTS parallax_assets (
-    id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-    section_key text NOT NULL CHECK (section_key IN ('hero', 'couple', 'event', 'gallery', 'footer')),
-    asset_name text NOT NULL,
-    image_url text NOT NULL,
-    pos_x numeric NOT NULL DEFAULT 50,
-    pos_y numeric NOT NULL DEFAULT 50,
-    scale numeric NOT NULL DEFAULT 1.0,
-    rotate numeric NOT NULL DEFAULT 0,
-    z_index integer NOT NULL DEFAULT 10,
-    parallax_speed numeric NOT NULL DEFAULT 0.2,
-    ambient_float boolean NOT NULL DEFAULT true,
-    is_visible boolean NOT NULL DEFAULT true
-  )
-`;
+/* ───────── lazy Postgres access (same pattern as storage.ts) ───────── */
 
-async function ensureParallaxTable() {
-  if (getDriver() !== "postgres") return;
-  await db.execute(sql`CREATE EXTENSION IF NOT EXISTS pgcrypto`);
-  await db.execute(TABLE_SQL);
+let pgReady: Promise<void> | null = null;
+
+async function pg() {
+  const [{ db }, schema, orm] = await Promise.all([
+    import("@/db"),
+    import("@/db/schema"),
+    import("drizzle-orm"),
+  ]);
+
+  if (!pgReady) {
+    pgReady = (async () => {
+      await db.execute(orm.sql`CREATE EXTENSION IF NOT EXISTS pgcrypto`);
+      await db.execute(orm.sql`
+        CREATE TABLE IF NOT EXISTS parallax_assets (
+          id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+          section_key text NOT NULL CHECK (section_key IN ('hero', 'couple', 'event', 'gallery', 'footer')),
+          asset_name text NOT NULL,
+          image_url text NOT NULL,
+          pos_x numeric NOT NULL DEFAULT 50,
+          pos_y numeric NOT NULL DEFAULT 50,
+          scale numeric NOT NULL DEFAULT 1.0,
+          rotate numeric NOT NULL DEFAULT 0,
+          z_index integer NOT NULL DEFAULT 10,
+          parallax_speed numeric NOT NULL DEFAULT 0.2,
+          ambient_float boolean NOT NULL DEFAULT true,
+          is_visible boolean NOT NULL DEFAULT true
+        )
+      `);
+    })().catch((e) => {
+      pgReady = null;
+      throw e;
+    });
+  }
+
+  await pgReady;
+  return { db, ...schema, ...orm };
 }
+
+/* ───────── helpers ───────── */
 
 function toRecord(asset: ParallaxAsset) {
   return {
@@ -67,6 +87,8 @@ function fromSupabaseRow(row: Record<string, unknown>): ParallaxAsset {
     isVisible: Boolean(row.is_visible ?? true),
   });
 }
+
+/* ───────── Supabase REST ───────── */
 
 function writeHeaders(write = false) {
   const sb = supabaseConfig();
@@ -132,6 +154,8 @@ async function replaceSupabase(input: ParallaxAsset[]): Promise<ParallaxAsset[]>
   return sortParallaxAssets(rows.map(fromSupabaseRow));
 }
 
+/* ───────── public API ───────── */
+
 export async function listParallaxAssets(): Promise<ParallaxAsset[]> {
   const driver = getDriver();
   if (driver === "supabase") {
@@ -143,8 +167,11 @@ export async function listParallaxAssets(): Promise<ParallaxAsset[]> {
   }
   if (driver !== "postgres") return [];
   try {
-    await ensureParallaxTable();
-    const rows = await db.select().from(parallaxAssets).orderBy(asc(parallaxAssets.sectionKey), asc(parallaxAssets.zIndex), asc(parallaxAssets.assetName));
+    const { db, parallaxAssets, asc } = await pg();
+    const rows = await db
+      .select()
+      .from(parallaxAssets)
+      .orderBy(asc(parallaxAssets.sectionKey), asc(parallaxAssets.zIndex), asc(parallaxAssets.assetName));
     return sortParallaxAssets(
       rows.map((row) =>
         normalizeParallaxAsset({
@@ -165,7 +192,7 @@ export async function saveParallaxAssets(input: ParallaxAssetInput[]): Promise<P
   if (driver === "supabase") return replaceSupabase(cleaned);
   if (driver !== "postgres") return cleaned.length ? cleaned : DEFAULT_PARALLAX_ASSETS;
 
-  await ensureParallaxTable();
+  const { db, parallaxAssets } = await pg();
   return db.transaction(async (tx) => {
     await tx.delete(parallaxAssets);
     if (!cleaned.length) return [];
