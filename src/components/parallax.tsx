@@ -298,19 +298,6 @@ export function ParallaxCover({
           <div className="mx-auto flex w-full max-w-md flex-col items-center text-center">
             <p className="font-note text-[11px] uppercase tracking-[0.34em] text-navy/70">The Wedding of</p>
 
-            {heroImage ? (
-              <div className="relative mt-5 h-40 w-40 sm:h-44 sm:w-44">
-                <div className="absolute inset-[-16%] rounded-full border border-white/55" />
-                <div className="absolute inset-[-7%] rounded-full border border-terra/20" />
-                <span className="a-ripple pointer-events-none absolute inset-0 rounded-full border border-terra/50" />
-                <span className="a-ripple pointer-events-none absolute inset-0 rounded-full border border-navy/30" style={{ animationDelay: "1.9s" }} />
-                <div className="relative h-full w-full overflow-hidden rounded-full border-[6px] border-[#fffdf8] bg-paper2 shadow-[0_24px_36px_-22px_rgba(30,27,24,0.85)]">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={heroImage} alt={`Potret ${brideNick} dan ${groomNick}`} className="h-full w-full scale-125 object-cover object-[50%_78%]" />
-                </div>
-              </div>
-            ) : null}
-
             <h1 className="mt-6 font-hand text-[clamp(3.9rem,18vw,6.6rem)] leading-[0.9] text-ink drop-shadow-[0_1px_0_rgba(255,255,255,0.5)] sm:text-[6.4rem]">
               {brideNick} <span className="a-beat text-terra">&amp;</span> {groomNick}
             </h1>
@@ -368,12 +355,6 @@ export function ParallaxHero({
         </SceneShell>
       </div>
       <div className="relative z-10 mx-auto flex w-full max-w-3xl flex-col items-center text-center">
-        {heroImage ? (
-          <div className="mb-5 h-24 w-24 overflow-hidden rounded-full border border-white/80 shadow-[0_18px_36px_rgba(73,51,36,0.12)] sm:h-28 sm:w-28">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={heroImage} alt={`Potret ${brideNick} dan ${groomNick}`} className="h-full w-full object-cover" />
-          </div>
-        ) : null}
         <p className="text-[11px] font-semibold uppercase tracking-[0.42em] text-navy/70">The Wedding of</p>
         <h1 className="mt-4 font-hand text-[clamp(3.8rem,16vw,7.8rem)] leading-[0.88] text-ink drop-shadow-[0_1px_0_rgba(255,255,255,0.55)]">
           {brideNick} <span className="text-terra">&amp;</span> {groomNick}
