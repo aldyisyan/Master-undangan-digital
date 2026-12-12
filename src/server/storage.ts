@@ -17,6 +17,7 @@ export const PATHS = {
   wishes: "site/wishes.json",
   guests: "site/guests.json",
   auth: "site/auth.json",
+  parallax: "site/parallax.json",
   ping: "site/ping.txt",
 } as const;
 
