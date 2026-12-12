@@ -31,11 +31,18 @@ function sanitizeBucket(raw: string | null) {
   return /^[a-z0-9][a-z0-9-_]{1,62}$/i.test(bucket) ? bucket : undefined;
 }
 
+function sanitizeFolder(raw: string | null) {
+  const folder = (raw ?? "").trim().replace(/^\/+|\/+$/g, "");
+  if (!folder) return undefined;
+  return /^[a-z0-9/_-]{1,80}$/i.test(folder) ? folder : undefined;
+}
+
 /** Info upload langsung (khusus admin) — dipakai untuk file audio > 4 MB. */
 export async function GET(req: Request) {
   const denied = await guard(req);
   if (denied) return denied;
-  const bucket = sanitizeBucket(new URL(req.url).searchParams.get("bucket"));
+  const params = new URL(req.url).searchParams;
+  const bucket = sanitizeBucket(params.get("bucket"));
   return NextResponse.json({ direct: directUploadInfo(bucket) });
 }
 
@@ -46,6 +53,7 @@ export async function POST(req: Request) {
   const url = new URL(req.url);
   const slotRaw = url.searchParams.get("slot") ?? "misc";
   const bucket = sanitizeBucket(url.searchParams.get("bucket"));
+  const folder = sanitizeFolder(url.searchParams.get("folder"));
   const slot = slotRaw.replace(/[^a-z0-9_-]/gi, "").slice(0, 40) || "misc";
   // content-type bisa berisi parameter (mis. "audio/webm;codecs=opus")
   const contentType = (req.headers.get("content-type") ?? "").split(";")[0].trim().toLowerCase();
@@ -63,7 +71,7 @@ export async function POST(req: Request) {
     const name = `${slot}-${Date.now()}.${ext}`;
     const result = await putMedia(name, data, contentType, {
       bucket,
-      pathPrefix: bucket === "parallax-assets" ? "layers" : "media",
+      pathPrefix: folder || "media",
     });
     if (!result.ok || !result.ref) {
       return NextResponse.json({ error: result.error ?? "Upload gagal." }, { status: 500 });

@@ -37,7 +37,8 @@ export type ParallaxAssetInput = Partial<ParallaxAsset> & {
   imageUrl: string;
 };
 
-export const PARALLAX_UPLOAD_BUCKET = "parallax-assets";
+export const PARALLAX_UPLOAD_BUCKET = "invite";
+export const PARALLAX_UPLOAD_FOLDER = "layers";
 
 const SECTION_ORDER: Record<ParallaxSectionKey, number> = {
   hero: 0,

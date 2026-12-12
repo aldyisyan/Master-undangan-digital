@@ -41,7 +41,7 @@ export interface Api {
   deleteGuest(pin: string, id: string): Promise<void>;
   getParallaxAssets(): Promise<ParallaxAsset[]>;
   putParallaxAssets(pin: string, assets: ParallaxAsset[]): Promise<ParallaxAsset[]>;
-  upload(pin: string, blob: Blob, slot: string, opts?: { bucket?: string }): Promise<string>;
+  upload(pin: string, blob: Blob, slot: string, opts?: { bucket?: string; folder?: string }): Promise<string>;
   health(): Promise<Health>;
 }
 
@@ -119,17 +119,19 @@ export const nextApi: Api = {
   },
   async upload(pin, blob, slot, opts) {
     const type = baseType(blob.type || "application/octet-stream");
+    const folder = opts?.folder?.trim() || "";
     const bucketQuery = opts?.bucket ? `&bucket=${encodeURIComponent(opts.bucket)}` : "";
+    const folderQuery = folder ? `&folder=${encodeURIComponent(folder)}` : "";
 
     if (blob.size > SERVER_LIMIT) {
       // terlalu besar untuk fungsi serverless → langsung ke Supabase Storage
       const info = await parse<{ direct: { url: string; key: string; bucket: string } | null }>(
-        await fetch(`/api/upload?bucket=${encodeURIComponent(opts?.bucket ?? "")}`, { headers: hdr(pin), cache: "no-store" }),
+        await fetch(`/api/upload?bucket=${encodeURIComponent(opts?.bucket ?? "")}${folderQuery}`, { headers: hdr(pin), cache: "no-store" }),
       );
       const d = info.direct;
       if (!d) throw new Error("Ukuran file maksimal 4 MB pada penyimpanan ini. Kompres file lalu coba lagi.");
       const safe = slot.replace(/[^a-z0-9_-]/gi, "").slice(0, 40) || "misc";
-      const prefix = d.bucket === "parallax-assets" ? "layers" : "media";
+      const prefix = folder || "media";
       const path = `${prefix}/${safe}-${Date.now()}.${extFor(type)}`;
       const res = await fetch(`${d.url}/storage/v1/object/${d.bucket}/${path}`, {
         method: "POST",
@@ -147,7 +149,7 @@ export const nextApi: Api = {
     }
 
     const d = await parse<{ url?: string }>(
-      await fetch(`/api/upload?slot=${encodeURIComponent(slot)}${bucketQuery}`, {
+      await fetch(`/api/upload?slot=${encodeURIComponent(slot)}${bucketQuery}${folderQuery}`, {
         method: "POST",
         headers: { "content-type": type, "x-admin-pin": pin },
         body: blob,

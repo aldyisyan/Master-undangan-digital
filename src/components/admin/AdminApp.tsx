@@ -9,6 +9,7 @@ import {
   PARALLAX_SECTION_LABEL,
   PARALLAX_SECTIONS,
   PARALLAX_UPLOAD_BUCKET,
+  PARALLAX_UPLOAD_FOLDER,
   createParallaxFromLibrary,
   duplicateParallaxAsset,
   sortParallaxAssets,
@@ -84,7 +85,7 @@ function AssetModal({
           <div className="space-y-4">
             <div className="rounded-2xl border border-dashed border-terra/35 bg-terra/5 p-4">
               <p className="text-sm font-semibold text-stone-900">Bulk upload</p>
-              <p className="mt-1 text-xs leading-5 text-stone-500">PNG, WEBP, JPG, atau SVG akan diunggah ke bucket parallax-assets bila Supabase tersedia.</p>
+              <p className="mt-1 text-xs leading-5 text-stone-500">PNG, WEBP, JPG, atau SVG akan diunggah ke bucket invite yang sama dengan undangan, lalu disimpan rapi di folder layers/.</p>
               <label className="mt-4 inline-flex cursor-pointer items-center justify-center rounded-xl bg-terra px-4 py-2 text-sm font-bold text-white shadow-sm transition hover:brightness-110">
                 {busy ? "Mengunggah…" : "Pilih banyak file"}
                 <input
@@ -484,7 +485,10 @@ export default function AdminApp() {
       if (!(file.type.startsWith("image/") || file.name.toLowerCase().endsWith(".svg"))) continue;
       try {
         const blob = file.name.toLowerCase().endsWith(".svg") ? file : await prepareRaw(file, 2200);
-        const url = await api.upload(pin, blob, `parallax-${Date.now()}`, { bucket: PARALLAX_UPLOAD_BUCKET });
+        const url = await api.upload(pin, blob, `parallax-${Date.now()}`, {
+          bucket: PARALLAX_UPLOAD_BUCKET,
+          folder: PARALLAX_UPLOAD_FOLDER,
+        });
         created.push(
           createParallaxFromLibrary(
             {

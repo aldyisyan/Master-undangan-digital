@@ -192,6 +192,8 @@ function Layer({
   const src = mediaSrc(asset.imageUrl) || asset.imageUrl;
   const gateLeft = coverMode && asset.assetName.toLowerCase().includes("gate-left");
   const gateRight = coverMode && asset.assetName.toLowerCase().includes("gate-right");
+  const width = assetWidth(asset.imageUrl, viewport);
+  const maxWidth = viewport === "mobile" ? "21rem" : viewport === "desktop" ? "30rem" : "34rem";
 
   return (
     <div
@@ -200,6 +202,8 @@ function Layer({
         left: `${asset.posX}%`,
         top: `${asset.posY}%`,
         zIndex: asset.zIndex,
+        width,
+        maxWidth,
         transform: layerTransform(asset, motion, index),
         transformStyle: "preserve-3d",
         willChange: "transform",
@@ -219,10 +223,8 @@ function Layer({
         src={src}
         alt={asset.assetName}
         draggable={false}
-        className={`select-none ${highlight ? "pointer-events-none" : ""} ${selected ? "drop-shadow-[0_26px_38px_rgba(32,24,20,0.16)]" : "drop-shadow-[0_18px_28px_rgba(32,24,20,0.12)]"}`}
+        className={`block w-full select-none ${highlight ? "pointer-events-none" : ""} ${selected ? "drop-shadow-[0_26px_38px_rgba(32,24,20,0.16)]" : "drop-shadow-[0_18px_28px_rgba(32,24,20,0.12)]"}`}
         style={{
-          width: assetWidth(asset.imageUrl, viewport),
-          maxWidth: viewport === "mobile" ? "21rem" : viewport === "desktop" ? "30rem" : "34rem",
           height: "auto",
           filter: asset.isVisible ? undefined : "grayscale(1)",
         }}
@@ -272,28 +274,41 @@ export function ParallaxCover({
             <Layer key={asset.id} asset={asset} motion={motion} index={index} viewport="public" opening={opening} coverMode />
           ))}
         </SceneShell>
-        <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(253,251,247,0.16),rgba(253,251,247,0.32),rgba(253,251,247,0.82))]" />
-        <div className="relative z-10 grid h-full place-items-center overflow-y-auto px-5 py-8">
+        <div className="relative z-10 grid h-full place-items-center overflow-y-auto px-6 py-8">
           <div className="mx-auto flex w-full max-w-md flex-col items-center text-center">
+            <p className="font-note text-[11px] uppercase tracking-[0.34em] text-navy/70">The Wedding of</p>
+
             {heroImage ? (
-              <div className="relative mb-5 h-28 w-28 overflow-hidden rounded-full border border-white/80 shadow-[0_16px_40px_rgba(73,51,36,0.14)] sm:h-32 sm:w-32">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={heroImage} alt={`Potret ${brideNick} dan ${groomNick}`} className="h-full w-full object-cover" />
+              <div className="relative mt-5 h-40 w-40 sm:h-44 sm:w-44">
+                <div className="absolute inset-[-16%] rounded-full border border-white/55" />
+                <div className="absolute inset-[-7%] rounded-full border border-terra/20" />
+                <span className="a-ripple pointer-events-none absolute inset-0 rounded-full border border-terra/50" />
+                <span className="a-ripple pointer-events-none absolute inset-0 rounded-full border border-navy/30" style={{ animationDelay: "1.9s" }} />
+                <div className="relative h-full w-full overflow-hidden rounded-full border-[6px] border-[#fffdf8] bg-paper2 shadow-[0_24px_36px_-22px_rgba(30,27,24,0.85)]">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={heroImage} alt={`Potret ${brideNick} dan ${groomNick}`} className="h-full w-full scale-125 object-cover object-[50%_78%]" />
+                </div>
               </div>
             ) : null}
-            <p className="text-[11px] font-semibold uppercase tracking-[0.42em] text-navy/70">The Wedding of</p>
-            <h1 className="mt-4 font-hand text-[clamp(3.4rem,15vw,5.8rem)] leading-[0.9] text-ink drop-shadow-[0_1px_0_rgba(255,255,255,0.5)]">
-              {brideNick} <span className="text-terra">&amp;</span> {groomNick}
+
+            <h1 className="mt-6 font-hand text-[clamp(3.9rem,18vw,6.6rem)] leading-[0.9] text-ink drop-shadow-[0_1px_0_rgba(255,255,255,0.5)] sm:text-[6.4rem]">
+              {brideNick} <span className="a-beat text-terra">&amp;</span> {groomNick}
             </h1>
-            <p className="mt-3 font-note text-lg text-navy/90">{weddingDateLabel}</p>
-            <div className="mt-6 h-px w-24 bg-gradient-to-r from-transparent via-terra/70 to-transparent" />
-            <p className="mt-6 text-xs font-semibold uppercase tracking-[0.32em] text-ink/45">Kepada Yth.</p>
-            <p className="mt-2 max-w-full break-words font-hand text-[clamp(2rem,8vw,3rem)] leading-none text-navy">{guest || "Tamu Undangan"}</p>
-            <p className="mt-2 rounded-full border border-terra/25 bg-[#fffdf8]/55 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.26em] text-terra backdrop-blur-[2px]">Undangan {title}</p>
-            <button type="button" className="btn btn-solid mt-7" onClick={onOpen}>
-              Buka Undangan
-            </button>
-            {coverNote && <p className="mt-5 max-w-[17rem] text-[11px] leading-5 text-ink/50">{coverNote}</p>}
+            <p className="mt-2 font-note text-lg text-navy/90">{weddingDateLabel}</p>
+            <div className="mt-5 h-px w-24 bg-gradient-to-r from-transparent via-terra/70 to-transparent" />
+
+            <p className="mt-7 text-sm text-ink/60">Kepada Yth.</p>
+            <p className="mt-1 max-w-full break-words font-hand text-[clamp(2.3rem,10vw,4rem)] leading-none text-navy">{guest || "Tamu Undangan"}</p>
+            <p className="text-sm text-ink/60">di tempat</p>
+
+            <p className="mt-4 rounded-full border border-terra/30 bg-white/35 px-3.5 py-1.5 font-note text-[10px] uppercase tracking-[0.26em] text-terra backdrop-blur-[2px]">Undangan {title}</p>
+
+            <div className="a-beat mt-7">
+              <button type="button" className="btn btn-solid" onClick={onOpen}>
+                Buka Undangan
+              </button>
+            </div>
+            {coverNote && <p className="mt-5 max-w-[17rem] text-[11px] leading-5 text-ink/45">{coverNote}</p>}
           </div>
         </div>
       </div>
@@ -331,7 +346,6 @@ export function ParallaxHero({
           ))}
         </SceneShell>
       </div>
-      <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(255,255,255,0.08),rgba(255,255,255,0.06),rgba(253,251,247,0.86))]" />
       <div className="relative z-10 mx-auto flex w-full max-w-3xl flex-col items-center text-center">
         {heroImage ? (
           <div className="mb-5 h-24 w-24 overflow-hidden rounded-full border border-white/80 shadow-[0_18px_36px_rgba(73,51,36,0.12)] sm:h-28 sm:w-28">
@@ -339,11 +353,11 @@ export function ParallaxHero({
             <img src={heroImage} alt={`Potret ${brideNick} dan ${groomNick}`} className="h-full w-full object-cover" />
           </div>
         ) : null}
-        <p className="text-[11px] font-semibold uppercase tracking-[0.42em] text-navy/70">Parallax Editorial Scene</p>
+        <p className="text-[11px] font-semibold uppercase tracking-[0.42em] text-navy/70">The Wedding of</p>
         <h1 className="mt-4 font-hand text-[clamp(3.8rem,16vw,7.8rem)] leading-[0.88] text-ink drop-shadow-[0_1px_0_rgba(255,255,255,0.55)]">
           {brideNick} <span className="text-terra">&amp;</span> {groomNick}
         </h1>
-        <p className="mt-4 rounded-full border border-white/70 bg-[#fffdf8]/76 px-4 py-1.5 text-sm font-semibold tracking-[0.18em] text-navy/85 shadow-sm backdrop-blur">
+        <p className="mt-4 px-4 py-1.5 text-sm font-semibold tracking-[0.18em] text-navy/85 [text-shadow:0_1px_0_rgba(255,255,255,0.75)]">
           {weddingDateLabel}
         </p>
         <p className="mt-3 max-w-md text-sm leading-6 text-ink/64 sm:text-base">

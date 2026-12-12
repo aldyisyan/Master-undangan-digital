@@ -156,23 +156,27 @@ async function replaceSupabase(input: ParallaxAsset[]): Promise<ParallaxAsset[]>
 
 /* ───────── public API ───────── */
 
+function withDefaultAssets(assets: ParallaxAsset[]): ParallaxAsset[] {
+  return sortParallaxAssets(assets.length ? assets : DEFAULT_PARALLAX_ASSETS);
+}
+
 export async function listParallaxAssets(): Promise<ParallaxAsset[]> {
   const driver = getDriver();
   if (driver === "supabase") {
     try {
-      return await readSupabase();
+      return withDefaultAssets(await readSupabase());
     } catch {
-      return [];
+      return withDefaultAssets([]);
     }
   }
-  if (driver !== "postgres") return [];
+  if (driver !== "postgres") return withDefaultAssets([]);
   try {
     const { db, parallaxAssets, asc } = await pg();
     const rows = await db
       .select()
       .from(parallaxAssets)
       .orderBy(asc(parallaxAssets.sectionKey), asc(parallaxAssets.zIndex), asc(parallaxAssets.assetName));
-    return sortParallaxAssets(
+    return withDefaultAssets(
       rows.map((row) =>
         normalizeParallaxAsset({
           ...row,
@@ -181,7 +185,7 @@ export async function listParallaxAssets(): Promise<ParallaxAsset[]> {
       ),
     );
   } catch {
-    return [];
+    return withDefaultAssets([]);
   }
 }
 

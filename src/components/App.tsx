@@ -101,7 +101,7 @@ function Shell({
     const refresh = async () => {
       try {
         const next = await api.getParallaxAssets();
-        if (alive) setParallaxAssets(next);
+        if (alive) setParallaxAssets(next.length ? next : initialParallaxAssets);
       } catch {
         /* abaikan — pakai layout yang ada */
       }
